@@ -853,7 +853,8 @@
         const rows = await sbFetch("users", {
           method: "POST",
           headers: { Prefer: "return=representation" },
-          body: JSON.stringify({ name, password, role: "user" })
+          body: JSON.stringify({ name, password, role: "member" })
+
         });
         const created = Array.isArray(rows) ? rows[0] : rows;
         if (!created?.user_id) throw new Error("สร้างบัญชีไม่สำเร็จ");
