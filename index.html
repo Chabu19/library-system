@@ -1236,5 +1236,57 @@
       }
     })();
   </script>
+  <script>
+  (function () {
+    const addBtn = document.querySelector('button[onclick="openAddModal()"]');
+    if (addBtn && !addBtn.id) addBtn.id = "addBookBtn";
+
+    const origUpdateAdminUI = window.updateAdminUI;
+    window.updateAdminUI = function () {
+      if (typeof origUpdateAdminUI === "function") origUpdateAdminUI();
+      const admin = typeof isAdmin === "function" ? isAdmin() : false;
+      const btn = document.getElementById("addBookBtn");
+      if (btn) btn.style.display = admin ? "inline-flex" : "none";
+    };
+
+    const origOpenAddModal = window.openAddModal;
+    window.openAddModal = function () {
+      const admin = typeof isAdmin === "function" ? isAdmin() : false;
+      if (!admin) {
+        if (typeof showMsg === "function") {
+          showMsg("เฉพาะแอดมินเท่านั้นที่เพิ่มหนังสือได้", "err");
+        }
+        return;
+      }
+      if (typeof origOpenAddModal === "function") origOpenAddModal();
+    };
+
+    const origSubmitBook = window.submitBook;
+    window.submitBook = async function (event) {
+      const admin = typeof isAdmin === "function" ? isAdmin() : false;
+      if (!admin) {
+        if (event) event.preventDefault();
+        if (typeof showMsg === "function") {
+          showMsg("เฉพาะแอดมินเท่านั้นที่เพิ่มหนังสือได้", "err");
+        }
+        return;
+      }
+      if (typeof origSubmitBook === "function") {
+        return await origSubmitBook(event);
+      }
+    };
+
+    const origApplyCurrentUser = window.applyCurrentUser;
+    if (typeof origApplyCurrentUser === "function") {
+      window.applyCurrentUser = function (user) {
+        const res = origApplyCurrentUser(user);
+        window.updateAdminUI();
+        return res;
+      };
+    }
+
+    window.updateAdminUI();
+  })();
+</script>
 </body>
 </html>
